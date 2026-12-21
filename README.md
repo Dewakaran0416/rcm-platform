@@ -1,6 +1,6 @@
 # RCM Platform
 
-![tests](https://github.com/YOUR-USERNAME/rcm-platform/actions/workflows/tests.yml/badge.svg)
+![tests](https://github.com/Dewakaran0416/rcm-platform/actions/workflows/tests.yml/badge.svg)
 
 An end-to-end revenue cycle management platform, built module by module on one shared data model: claim creation, scrubbing, 837 submission, 835 posting, denial prediction, denial recovery, claim-status follow-up, and analytics. It runs on generated data out of the box, and on a company's own data through the ingestion module (templates or 837s, plus 835s, with built-in de-identification).
 
@@ -34,7 +34,7 @@ Run each command on its own line. Python 3.10–3.13 is tested on Windows and Li
 
 ```
 data/
-  dashboard.html          RCM Command Center: offline, one file, no scripts, no network calls
+  dashboard.html          RCM Command Center: interactive (filters, click-to-drill, what-if), one offline file, no network calls
   report.json             every KPI and module metric from the run
   rcm.sqlite              the full data model plus every module's output tables
   csv/                    every table as Excel-ready CSV, including the work queues
@@ -142,7 +142,7 @@ Follows up on claims with no 835 after 30 days, and on unbilled claims near or p
 AI voice scripts open with a required AI disclosure and an offer to transfer to a person. The telephony itself is not built; this module produces the routed worklist and the scripts.
 
 ### 6 · Analytics (`analytics.py`, `dashboard.py`)
-Net collection rate (collected ÷ contracted allowed), gross collection rate, initial denial rate, clean claim rate, days in A/R, A/R aging, days to pay, denials by payer and reason, plus each module's results. The dashboard is a single offline HTML file that reads in light and dark mode and on a phone.
+Net collection rate (collected ÷ contracted allowed), gross collection rate, initial denial rate, clean claim rate, days in A/R, A/R aging, days to pay, denials by payer and reason, plus each module's results. The dashboard is a single offline HTML file that reads in light and dark mode and on a phone. It embeds claim-level rows (claim IDs only, no patient fields) and recomputes the KPIs in your browser, so you can filter by payer, specialty, month, denial reason and outcome, click any bar or month to drill in, sort and export the work queue to CSV, try a what-if on denial prevention, and copy a link to the exact view. It makes no network calls and loads no external scripts.
 
 ## Layout
 

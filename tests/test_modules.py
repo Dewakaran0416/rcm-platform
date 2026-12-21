@@ -171,7 +171,29 @@ def test_kpis_in_sane_ranges(out):
 def test_outputs_exist(out):
     folder = out[0]
     html = (folder / "dashboard.html").read_text(encoding="utf-8")
-    assert "RCM Command Center" in html and "<script" not in html and "http" not in html.split("<body")[1]
+    # interactive page: its own inline script and embedded data, nothing fetched from anywhere
+    body = html.split("<body")[1]
+    assert "RCM Command Center" in html and "<script src" not in html and "http" not in body and "<link" not in html
     for name in ["recovery_queue.csv", "status_worklist.csv", "denial_risk.csv", "underpayments.csv"]:
         assert (folder / "csv" / name).exists()
     json.loads((folder / "report.json").read_text(encoding="utf-8"))
+
+
+def test_dashboard_embedded_data_matches_kpis(out):
+    """The page recomputes KPIs in the browser from embedded claim rows; unfiltered they must equal analytics."""
+    import re
+    html = (out[0] / "dashboard.html").read_text(encoding="utf-8")
+    payload = json.loads(re.search(r'<script type="application/json" id="rcm-data">(.*?)</script>', html, re.DOTALL).group(1))
+    k = out[1]["kpis"]
+    c, n = payload["c"], payload["n"]
+    assert all(len(v) == n for v in c.values())
+    adj = [i for i in range(n) if c["adj"][i]]
+    assert len(adj) == k["claims_adjudicated"]
+    assert sum(c["dn"]) / len(adj) == pytest.approx(k["initial_denial_rate"])
+    assert sum(c["cl"]) / len(adj) == pytest.approx(k["clean_claim_rate"])
+    assert sum(c["paid"][i] for i in adj) / 100 == pytest.approx(k["payer_paid"])
+    assert sum(c["den"]) / 100 == pytest.approx(k["denied"])
+    assert (sum(c["opd"]) + sum(c["chg"][i] for i in range(n) if not c["adj"][i])) / 100 == pytest.approx(k["open_ar"])
+    exp = sum(c["exp"][i] for i in adj)
+    assert (sum(c["paid"][i] + c["resp"][i] for i in adj) / exp if exp else 0) == pytest.approx(k["net_collection_rate"])
+    assert "patient_id" not in html and "member_id" not in html      # claim rows carry no patient identifiers
